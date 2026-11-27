@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сфиральный компас Смыслов — Небополитика (3D)</title>
+  <style>
+    :root {
+      --bg: #F8F7FA;
+      --surface: #FFFFFF;
+      --border: #DCD4E6;
+      --purple: #5B236E;
+      --purple-hover: #431752;
+      --purple-bg: #F4ECF7;
+      --blue: #1E4D8C;
+      --blue-bg: #EDF3FA;
+      --red: #B8293D;
+      --red-bg: #FBEFF1;
+      --gold: #D99B26;
+      --gold-bg: #FDF7E7;
+      --ink: #1D1922;
+      --muted: #4F4857;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Georgia", "Times New Roman", serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: clamp(19px, 1.35vw + 15px, 23px);
+      line-height: 1.65;
+      padding: 20px 14px 64px;
+      min-height: 100vh;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--purple);
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(29, 25, 34, 0.06);
+    }
+
+    .kicker {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(14px, 1.1vw + 11px, 16px);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      color: var(--ink);
+      line-height: 1.16;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      max-width: 820px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(19px, 1.3vw + 15px, 23px);
+      line-height: 1.55;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(18px, 1.2vw + 14px, 21px);
+      font-weight: 700;
+      min-height: 52px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      flex: 1 1 220px;
+      max-width: 330px;
+    }
+
+    .tab-btn:hover {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+      color: var(--purple-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.active:hover {
+      background: var(--purple-hover);
+      border-color: var(--purple-hover);
+      color: #FFFFFF;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sc-btn {
+      text-align: left;
+      padding: 16px 18px;
+      min-height: 84px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      transition: all 0.16s ease;
+    }
+
+    .sc-btn:hover {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+    }
+
+    .sc-btn.active {
+      background: var(--purple-bg);
+      border: 3px solid var(--purple);
+    }
+
+    .sc-tag {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--purple);
+      margin-bottom: 5px;
+    }
+
+    .sc-title {
+      font-size: clamp(19px, 1.25vw + 15px, 22px);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.32;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(18px, 2.5vw, 28px);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 18px rgba(29, 25, 34, 0.06);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card-top h2 {
+      font-size: clamp(24px, 2.5vw + 14px, 32px);
+      color: var(--ink);
+      line-height: 1.22;
+    }
+
+    .badge {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--purple-bg);
+      border: 1px solid var(--purple);
+      color: var(--purple);
+    }
+
+    /* 3D-сцена Сфирали */
+    .sfiral-3d-wrap {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sfiral-3d-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sfiral-3d-hint {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .sfiral-3d-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--purple);
+      background: var(--surface);
+      color: var(--purple);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover, .mini-btn.on {
+      background: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .sfiral-3d-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(320px, 46vw, 440px);
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F2EFF6 100%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #sfiral-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #sfiral-canvas:active {
+      cursor: grabbing;
+    }
+
+    .sfiral-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sf-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(13px, 1vw + 10px, 15px);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(29, 25, 34, 0.14);
+      transition: opacity 0.12s linear;
+    }
+
+    .sf-pin.down {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 2px solid var(--red);
+    }
+
+    .sf-pin.pivot {
+      background: var(--purple);
+      color: #FFFFFF;
+      border: 2px solid var(--gold);
+      font-size: clamp(14px, 1.1vw + 11px, 17px);
+      z-index: 4;
+    }
+
+    .sf-pin.up {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 2px solid var(--blue);
+    }
+
+    .sfiral-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .leg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      padding: 8px 14px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .leg-btn:hover {
+      border-color: var(--purple);
+      background: var(--purple-bg);
+    }
+
+    .leg-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .sf-pin.selected {
+      outline: 3px solid var(--gold);
+      transform: translate(-50%, -50%) scale(1.1);
+      z-index: 30 !important;
+    }
+
+    .stage.interactive {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .stage.interactive:hover {
+      box-shadow: 0 4px 14px rgba(91, 35, 110, 0.14);
+    }
+
+    .stage.dimmed {
+      opacity: 0.55;
+    }
+
+    .stage.focused {
+      box-shadow: 0 0 0 3px var(--purple);
+    }
+
+    .node.clickable {
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .node.clickable:hover {
+      border-color: var(--purple);
+      background: var(--purple-bg);
+    }
+
+    .node.active-word {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+
+    .leg-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stage {
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      border-left-width: 6px;
+    }
+
+    .st-down {
+      background: var(--red-bg);
+      border-left-color: var(--red);
+    }
+
+    .st-s {
+      background: var(--purple-bg);
+      border-left-color: var(--purple);
+    }
+
+    .st-up {
+      background: var(--blue-bg);
+      border-left-color: var(--blue);
+    }
+
+    .st-lbl {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .st-down .st-lbl { color: var(--red); }
+    .st-s .st-lbl { color: var(--purple); }
+    .st-up .st-lbl { color: var(--blue); }
+
+    .stage p {
+      font-size: clamp(19px, 1.3vw + 15px, 22px);
+      color: var(--ink);
+      line-height: 1.58;
+    }
+
+    .chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .node {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: clamp(18px, 1.2vw + 14px, 21px);
+    }
+
+    .node.pivot {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .arr {
+      font-family: system-ui, sans-serif;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 21px;
+    }
+
+    .advice {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .adv-box {
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .adv-stop {
+      background: var(--red-bg);
+      border-left: 5px solid var(--red);
+    }
+
+    .adv-go {
+      background: var(--blue-bg);
+      border-left: 5px solid var(--blue);
+    }
+
+    .adv-box h4 {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .adv-stop h4 { color: var(--red); }
+    .adv-go h4 { color: var(--blue); }
+
+    .adv-box p {
+      font-size: clamp(18px, 1.25vw + 14px, 21px);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .marker-tip {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--gold-bg);
+      border: 2px solid var(--gold);
+      color: var(--ink);
+      font-size: clamp(18px, 1.25vw + 14px, 21px);
+      line-height: 1.55;
+    }
+
+    .marker-tip strong {
+      color: #7A4E00;
+    }
+
+    .builder-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .builder-row label {
+      font-size: clamp(19px, 1.3vw + 15px, 22px);
+      color: var(--ink);
+    }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: clamp(18px, 1.25vw + 14px, 21px);
+      min-height: 50px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    select:focus, input[type="text"]:focus {
+      outline: 3px solid var(--purple);
+      border-color: var(--purple);
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 2px solid var(--border);
+    }
+
+    .custom-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .custom-grid input[type="text"] {
+      max-width: 100%;
+    }
+
+    .q-text {
+      font-size: clamp(20px, 1.4vw + 16px, 25px);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+      line-height: 1.42;
+    }
+
+    .q-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-opt {
+      text-align: left;
+      padding: 16px 18px;
+      min-height: 56px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: clamp(18px, 1.25vw + 14px, 21px);
+      line-height: 1.48;
+      transition: all 0.15s ease;
+    }
+
+    .q-opt:hover {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+    }
+
+    .fb {
+      display: none;
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-top: 16px;
+      font-size: clamp(18px, 1.25vw + 14px, 21px);
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .fb.ok {
+      display: block;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue);
+      border-left: 6px solid var(--blue);
+    }
+
+    .fb.no {
+      display: block;
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      border-left: 6px solid var(--red);
+    }
+
+    .btn-primary {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(17px, 1.1vw + 13px, 19px);
+      font-weight: 700;
+      min-height: 50px;
+      padding: 12px 22px;
+      background: var(--purple);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--purple-hover);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 10px 56px;
+      }
+      header {
+        padding: 20px 14px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .stage {
+        padding: 14px 14px;
+      }
+      .tab-btn {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">Небополитика • Андрей Девятов • Икосаэдр смыслов и ход Ивана-дурака</div>
+      <h1>Сфиральный компас Смыслов</h1>
+      <p class="lead">Навигация по именам живого русского языка при смене эпох и острых кризисах: выход из тупика старой формы через точку переворота к новому качеству.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Основные разделы">
+      <button class="tab-btn active" onclick="openTab('compass', this)">1. Компас смыслов (3D)</button>
+      <button class="tab-btn" onclick="openTab('builder', this)">2. Конструктор выворота</button>
+      <button class="tab-btn" onclick="openTab('quiz', this)">3. Тренажёр выбора</button>
+    </nav>
+
+    <section id="tab-compass" class="panel active">
+      <div class="grid" id="sc-list"></div>
+      <div class="card" id="sc-view"></div>
+    </section>
+
+    <section id="tab-builder" class="panel">
+      <div class="card">
+        <div class="card-top">
+          <h2>Конструктор сфирального выворота</h2>
+        </div>
+        <p style="margin-bottom:16px; color:var(--muted);">Выберите понятие-тупик или задайте собственный маршрут, чтобы увидеть точку переворота и выход на восходящий виток.</p>
+        <div class="builder-row">
+          <label for="sel-root"><strong>Исходное имя тупика:</strong></label>
+          <select id="sel-root" onchange="drawBuilder()"></select>
+        </div>
+        <div id="builder-out"></div>
+
+        <div class="custom-grid">
+          <label>
+            Своё имя-тупик (правый виток)
+            <input type="text" id="c-down" value="Предел" oninput="drawCustom()" />
+          </label>
+          <label>
+            Имя-переключатель (центр S-перехода)
+            <input type="text" id="c-pivot" value="Правда" oninput="drawCustom()" />
+          </label>
+          <label>
+            Итог встречного витка (левый виток)
+            <input type="text" id="c-up" value="Царство" oninput="drawCustom()" />
+          </label>
+        </div>
+        <div id="custom-out" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-quiz" class="panel">
+      <div class="card">
+        <div class="card-top">
+          <h2>Тренажёр: Шахматная доска против Карточного стола</h2>
+          <span class="badge" id="q-cnt">Задача 1 из 5</span>
+        </div>
+        <div id="q-box"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SCENARIOS = [
+      {
+        tag: "Небополитика • Смена эонов",
+        title: "Тупик Империи → Царство Правды",
+        badge: "Шахматная доска vs Карточный стол",
+        down: ["Сила", "Власть", "Держава", "Империя", "Предел"],
+        downTxt: "Правый виток (одна полярность — игра на шахматной доске): движение по линии «Сила → Власть → Держава → Империя → Предел» доходит до своего предела.",
+        pivot: "Правда",
+        pivotSub: "Центр S-перехода — баланс левого и правого и смена игры",
+        pivotTxt: "Центр перехода и баланса левого и правого витков: здесь происходит плавная смена полярности и выход из тупика старой формы.",
+        up: ["Правда", "Совесть", "Лад", "Соборность", "Царство"],
+        upTxt: "Левый виток (другая полярность — другой стол и другая игра): встречный виток по линии «Правда → Совесть → Лад → Соборность → Царство».",
+        stop: "Перестать пытаться выиграть на чужой шахматной доске через гонку силовой статики.",
+        go: "Перенести опору на Правду, Лад «семьи народов» и образ Царства.",
+        marker: "Маркер разведпризнака: смена критерия оценки с «кто сильнее по старым правилам» на «где правда и живой лад»."
+      },
+      {
+        tag: "Икосаэдр смыслов → Динамика",
+        title: "Карта смыслов → Живой фазовый переход",
+        badge: "За пределами статики",
+        down: ["Знак", "Схема", "Кристалл", "Статика", "Застой"],
+        downTxt: "Статичная карта смыслов хороша для описания покоя, но не даёт самой механики перехода в момент кризиса.",
+        pivot: "Смирение",
+        pivotSub: "Снятие преждевременной жёсткой фиксации",
+        pivotTxt: "Точка S-переворота: жёсткие рамки на стадии становления гасят живой смысл. Проход через центр позволяет удержать замысел без зажима.",
+        up: ["Смирение", "Различение", "Образ", "Действие", "Сбор"],
+        upTxt: "Второй встречный виток: живое движение от имени к имени, когда слово и дело собираются в единый курс.",
+        stop: "Не сводить живую стратегию в кризисе к неподвижной схеме или формальным ярлыкам.",
+        go: "Использовать имена живого русского языка как компас для прохождения точки перелома.",
+        marker: "Маркер разведпризнака: когда старые схемы перестают объяснять события, нужно смотреть на точки инверсии."
+      },
+      {
+        tag: "Новый валютный мир",
+        title: "Ловушка Выгоды → Общее Благо",
+        badge: "Смена расчёта",
+        down: ["Счёт", "Прибыль", "Процент", "Долг", "Крах"],
+        downTxt: "Спекулятивный счёт и долговые цепочки заводят прежнюю игру в тупик.",
+        pivot: "Дар",
+        pivotSub: "Переход от накопления ради накопления к созиданию",
+        pivotTxt: "Точка S-переворота: отказ от узкой наживы как главного смысла и переход к созиданию и служению.",
+        up: ["Дар", "Труд", "Достаток", "Взаимопомощь", "Благо"],
+        upTxt: "Второй встречный виток: опора на реальное дело, взаимную выручку и общее благо.",
+        stop: "Не оценивать смысловой сдвиг старыми спекулятивными мерками уходящего расчёта.",
+        go: "Переносить опору на созидательный труд, реальные связи и общую меру.",
+        marker: "Маркер разведпризнака: переход от «счёта ради счёта» к поддержке созидательных дел и реального обмена."
+      },
+      {
+        tag: "Разведпризнаки и речь",
+        title: "Шум Лозунгов → Ясность Смысла",
+        badge: "Живой русский язык",
+        down: ["Лозунг", "Повтор", "Шум", "Недоверие", "Глухота"],
+        downTxt: "Поток пустых штампов и информационного шума вызывает глухоту к реальным знакам времени.",
+        pivot: "Тишина",
+        pivotSub: "Остановка шума и чтение знаков",
+        pivotTxt: "Точка S-переворота: выключить шум, отбросить словесную шелуху и опереться на прямые смыслы и дела.",
+        up: ["Тишина", "Прямое слово", "Образ", "Согласие", "Воля"],
+        upTxt: "Второй встречный виток: точное слово живого русского языка задаёт ясный ориентир для действия.",
+        stop: "Не подменять прямой разговор казёнными штампами и избыточным шумом.",
+        go: "Говорить простыми точными именами и опираться на реальные разведпризнаки.",
+        marker: "Маркер разведпризнака: меньше шума и громких фраз — больше точных слов, совпадающих с делом."
+      }
+    ];
+
+    const BUILDER = {
+      "Империя": {
+        trap: "Попытка удержать старую форму только нажимной логикой ведёт к перегрузке и тупику предела.",
+        down: ["Сила", "Власть", "Держава", "Империя", "Предел"],
+        pivot: "Правда",
+        up: ["Правда", "Совесть", "Лад", "Соборность", "Царство"],
+        sum: "Выход из тупика старой формы идёт через Правду и Лад к образу Царства."
+      },
+      "Сила": {
+        trap: "Когда сила упирается в стену, удвоение удара на той же доске ведёт к надрыву.",
+        down: ["Сила", "Нажим", "Сопротивление", "Надрыв"],
+        pivot: "Смирение",
+        up: ["Правда", "Согласие", "Авторитет", "Державность"],
+        sum: "Смена игры через Правду превращает тупик в устойчивый маршрут."
+      },
+      "Выгода": {
+        trap: "Расчёт только на одностороннюю выгоду разрушает союзы и оставляет в одиночестве.",
+        down: ["Выгода", "Торг", "Хитрость", "Одиночество"],
+        pivot: "Справедливость",
+        up: ["Доверие", "Союз", "Взаимовыручка", "Устойчивость"],
+        sum: "За карточным столом выигрывает переход к честной общей мере и доверию."
+      },
+      "Закон": {
+        trap: "Голая формальная буква без совести сковывает живое дело и ведёт к ступору.",
+        down: ["Правило", "Учёт", "Закон", "Запрет", "Ступор"],
+        pivot: "Доверие",
+        up: ["Доверие", "Мера", "Дело", "Порядок"],
+        sum: "Живой порядок собирается через Доверие, Меру и реальное Дело."
+      },
+      "Страх": {
+        trap: "Жизнь в страхе и глухой обороне сковывает волю и мешает увидеть выход.",
+        down: ["Страх", "Паника", "Оборона", "Оцепенение"],
+        pivot: "Ход Дурака",
+        up: ["Ясность", "Трезвость", "Творческий ход", "Победа"],
+        sum: "Нестандартный шаг в точке перелома снимает скованность и открывает выход."
+      }
+    };
+
+    const QUIZ = [
+      {
+        q: "1. В чём главный смысл «хода Ивана-дурака» в точке кризиса по логике небополитики?",
+        opts: [
+          { t: "Удвоить жёсткий нажим и играть по старым правилам шахматной доски до предела.", ok: false, m: "Это движение до упора по одному витку, которое усиливает удар о стену предела." },
+          { t: "Сбросить старый расчёт и через центр S-перехода перейти на другую игру — через Правду к Ладу и Царству.", ok: true, m: "Верно! Прохождение центра S-перехода меняет полярность движения и переводит систему на встречный виток." },
+          { t: "Полностью уйти от любых решений и пустить всё на самотёк.", ok: false, m: "Пассивный уход не даёт навигации — важен осмысленный переход через точку баланса." }
+        ]
+      },
+      {
+        q: "2. Чем в логике перехода отличается «шахматная доска» от «карточного стола»?",
+        opts: [
+          { t: "Это разные игры со своими правилами и логикой: шахматная доска держит жёсткий расчёт до предела, а переход на другой виток меняет сам характер игры.", ok: true, m: "Точно! Смена игры через центр S-перехода позволяет выйти из тупика прежних правил." },
+          { t: "Карточный стол — это просто отказ от любых правил.", ok: false, m: "Нет, это переход в другую игру со своей мерой и балансом." }
+        ]
+      },
+      {
+        q: "3. Какой маршрут ведёт от тупика старой формы к новому качеству?",
+        opts: [
+          { t: "Империя → Предел → [Правда] → Совесть → Лад → Соборность → Царство.", ok: true, m: "Да! Через центр перехода Правды система выходит на встречный виток к Ладу и Царству." },
+          { t: "Правда → Предел → [Сила] → Запрет → Ступор.", ok: false, m: "Этот маршрут ведёт к ограничению и ступору." }
+        ]
+      },
+      {
+        q: "4. Почему тонкий замысел рушится при слишком ранней жёсткой фиксации?",
+        opts: [
+          { t: "Жёсткие рамки на стадии становления гасят живой смысл, который только начинает складываться.", ok: true, m: "Верно! Замыслу нужно пройти точку перелома без преждевременного зажима." },
+          { t: "Потому что русские слова не подходят для политики.", ok: false, m: "Наоборот — имена живого русского языка дают точные смысловые ориентиры." }
+        ]
+      },
+      {
+        q: "5. Главная задача этого компаса на практике?",
+        opts: [
+          { t: "Подсказать, где остановить старый ход на одном витке и через центр перехода перенести опору на встречный виток.", ok: true, m: "Именно так: компас помогает увидеть точку разворота и новую опору." },
+          { t: "Заменить живое решение автоматическим предсказанием.", ok: false, m: "Компас помогает выбрать поворот, а не заменяет живое решение." }
+        ]
+      }
+    ];
+
+    let curSc = 0, curQ = 0;
+
+    function el(tag, cls, txt) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (txt !== undefined) n.textContent = txt;
+      return n;
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+
+    function makeChain(arr, pivotIdx = -1) {
+      const box = el("div", "chain");
+      arr.forEach((w, i) => {
+        box.appendChild(el("span", "node" + (i === pivotIdx ? " pivot" : ""), w));
+        if (i !== arr.length - 1) box.appendChild(el("span", "arr", "→"));
+      });
+      return box;
+    }
+
+    function generateRightBranch(R, H) {
+      const mainPts = [];
+      const junctionZ = H / 5;
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const angle = 2 * Math.PI * t;
+        mainPts.push({
+          x: R * Math.cos(angle),
+          y: R * Math.sin(angle),
+          z: junctionZ + (H - junctionZ) * (1 - t)
+        });
+      }
+      const sPts = [];
+      const r_s = R / 2;
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60;
+        const angle = Math.PI * t;
+        sPts.push({
+          x: r_s + r_s * Math.cos(angle),
+          y: r_s * Math.sin(angle),
+          z: junctionZ * (1 - t)
+        });
+      }
+      return { mainPts, sPts };
+    }
+
+    function buildSfiralSegments(nodeSpec, stretch) {
+      const p = nodeSpec.params || {};
+      const N = p.N || 5;
+      const sc = p.scale !== undefined ? p.scale : 1.0;
+      const R = (60 + N * 2) * sc;
+      const H = (80 + N * 2) * sc;
+      const branch = generateRightBranch(R, H);
+
+      const scaleVec = (pt, inv = 1) => ({
+        x: pt.x * inv,
+        y: pt.y * inv,
+        z: pt.z * inv * stretch
+      });
+      return {
+        rightPts: branch.mainPts.map(pt => scaleVec(pt, 1)),
+        sRightPts: branch.sPts.map(pt => scaleVec(pt, 1)),
+        leftPts: branch.mainPts.map(pt => scaleVec(pt, -1)),
+        sLeftPts: branch.sPts.map(pt => scaleVec(pt, -1)),
+        R
+      };
+    }
+
+    const Sfiral3D = {
+      yaw: 0.48,
+      pitch: 0.34,
+      zoom: 1.0,
+      stretch: 0.7778,
+      autoRotate: true,
+      activePhase: "all",
+      selectedWord: null,
+      pulseT: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      canvas: null,
+      ctx: null,
+      labelsLayer: null,
+      animId: null,
+      polylines: [],
+      fullTrack: [],
+      nodes: [],
+
+      buildGeometry(scenario) {
+        const singleNodeSpec = {
+          id: 1, x: 0, y: 0, z: 0,
+          params: { N: 5, scale: 1.0, stretch: this.stretch, angles: [0, 0, 0] }
+        };
+        const segs = buildSfiralSegments(singleNodeSpec, this.stretch);
+        const norm = 1.05 / segs.R;
+
+        const mapBranch = (pts, part) => pts.map(p => ({
+          x: p.x * norm,
+          y: p.y * norm,
+          z: p.z * norm,
+          part
+        }));
+
+        // Геометрия одиночной Сфирали:
+        // Правый виток (x > 0) — одна полярность (линия «down»);
+        // Левый виток (x < 0) — другая полярность (линия «up»);
+        // Центр / S-переход — зона перехода и баланса между левым и правым витком.
+        const pRight = mapBranch(segs.rightPts, "down");
+        const pSRight = mapBranch(segs.sRightPts, "s");
+        const sLeftFromCenter = [...segs.sLeftPts].reverse();
+        const leftFromJunction = [...segs.leftPts].reverse();
+        const pSLeft = mapBranch(sLeftFromCenter, "s");
+        const pLeft = mapBranch(leftFromJunction, "up");
+
+        this.polylines = [pRight, pSRight, pSLeft, pLeft];
+        this.fullTrack = [...pRight, ...pSRight, ...pSLeft, ...pLeft];
+
+        this.scenario = scenario;
+        this.pRight = pRight;
+        this.pSRight = pSRight;
+        this.pSLeft = pSLeft;
+        this.pLeft = pLeft;
+        this.rebuildNodes();
+      },
+
+      rebuildNodes() {
+        const scenario = this.scenario;
+        if (!scenario) return;
+        const pRight = this.pRight;
+        const pLeft = this.pLeft;
+        const phase = this.activePhase;
+
+        this.nodes = [];
+        const dLen = scenario.down.length;
+        const uLen = scenario.up.length;
+
+        if (phase === "all") {
+          const dMid = Math.floor(dLen / 2);
+          const dEnd = dLen - 1;
+          [dMid, dEnd].forEach(i => {
+            const frac = dLen > 1 ? (0.2 + 0.65 * (i / (dLen - 1))) : 0.5;
+            const idx = Math.min(pRight.length - 1, Math.floor(frac * (pRight.length - 1)));
+            this.nodes.push({ pt3: pRight[idx], word: scenario.down[i], rawWord: scenario.down[i], kind: "down", stepIdx: i });
+          });
+
+          this.nodes.push({ pt3: { x: 0, y: 0, z: 0 }, word: "S: " + scenario.pivot, rawWord: scenario.pivot, kind: "pivot", stepIdx: 0 });
+
+          const uMid = Math.floor(uLen / 2);
+          const uEnd = uLen - 1;
+          [uMid, uEnd].forEach(i => {
+            const frac = uLen > 1 ? (0.2 + 0.65 * (i / (uLen - 1))) : 0.5;
+            const idx = Math.min(pLeft.length - 1, Math.floor(frac * (pLeft.length - 1)));
+            this.nodes.push({ pt3: pLeft[idx], word: scenario.up[i], rawWord: scenario.up[i], kind: "up", stepIdx: i });
+          });
+        } else if (phase === "down") {
+          scenario.down.forEach((word, i) => {
+            const frac = dLen > 1 ? (0.12 + 0.76 * (i / (dLen - 1))) : 0.5;
+            const idx = Math.min(pRight.length - 1, Math.floor(frac * (pRight.length - 1)));
+            this.nodes.push({ pt3: pRight[idx], word: (i + 1) + ". " + word, rawWord: word, kind: "down", stepIdx: i });
+          });
+          this.nodes.push({ pt3: { x: 0, y: 0, z: 0 }, word: "S: " + scenario.pivot, rawWord: scenario.pivot, kind: "pivot", stepIdx: 0 });
+        } else if (phase === "pivot") {
+          const lastDown = scenario.down[dLen - 1];
+          const firstUp = scenario.up[0];
+          const rAnchor = this.pSRight[Math.min(this.pSRight.length - 1, 18)];
+          const lAnchor = this.pSLeft[Math.max(0, this.pSLeft.length - 19)];
+          this.nodes.push({ pt3: { x: rAnchor.x * 1.15, y: rAnchor.y + 0.14, z: rAnchor.z }, word: "Правый виток: " + lastDown, rawWord: lastDown, kind: "down", stepIdx: dLen - 1 });
+          this.nodes.push({ pt3: { x: 0, y: -0.14, z: 0 }, word: "Центр перехода: " + scenario.pivot, rawWord: scenario.pivot, kind: "pivot", stepIdx: 0 });
+          this.nodes.push({ pt3: { x: lAnchor.x * 1.15, y: lAnchor.y - 0.12, z: lAnchor.z }, word: "Левый виток: " + firstUp, rawWord: firstUp, kind: "up", stepIdx: 0 });
+        } else if (phase === "up") {
+          this.nodes.push({ pt3: { x: 0, y: 0, z: 0 }, word: "S: " + scenario.pivot, rawWord: scenario.pivot, kind: "pivot", stepIdx: 0 });
+          scenario.up.forEach((word, i) => {
+            const frac = uLen > 1 ? (0.12 + 0.76 * (i / (uLen - 1))) : 0.5;
+            const idx = Math.min(pLeft.length - 1, Math.floor(frac * (pLeft.length - 1)));
+            this.nodes.push({ pt3: pLeft[idx], word: (i + 1) + ". " + word, rawWord: word, kind: "up", stepIdx: i });
+          });
+        }
+
+        if (this.labelsLayer) {
+          this.labelsLayer.innerHTML = "";
+          this.nodes.forEach(nd => {
+            const isSel = this.selectedWord && (nd.rawWord === this.selectedWord || nd.word === this.selectedWord);
+            const pin = el("div", "sf-pin " + nd.kind + (isSel ? " selected" : ""), nd.word);
+            pin.style.pointerEvents = "auto";
+            pin.style.cursor = "pointer";
+            pin.onclick = (e) => {
+              e.stopPropagation();
+              this.setPhase(nd.kind, nd.rawWord || nd.word);
+            };
+            this.labelsLayer.appendChild(pin);
+            nd.el = pin;
+          });
+        }
+      },
+
+      setPhase(phase, word = null) {
+        this.activePhase = phase;
+        this.selectedWord = word;
+        this.rebuildNodes();
+        if (typeof syncPhaseUI === "function") {
+          syncPhaseUI(phase, word);
+        }
+      },
+
+      project(pt, w, h) {
+        const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+        const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+
+        const x1 = pt.x * cy - pt.z * sy;
+        const z1 = pt.x * sy + pt.z * cy;
+        const y2 = pt.y * cp - z1 * sp;
+        const z2 = pt.y * sp + z1 * cp;
+
+        const fov = 4.6;
+        const scale = (Math.min(w, h) * 0.31 * this.zoom) * (fov / (fov + z2));
+        return {
+          sx: w * 0.5 + x1 * scale,
+          sy: h * 0.52 - y2 * scale,
+          depth: z2,
+          scale: scale
+        };
+      },
+
+      mount(container, scenario) {
+        container.innerHTML = "";
+
+        const bar = el("div", "sfiral-3d-bar");
+        bar.appendChild(el("div", "sfiral-3d-hint", "Потяните мышью или пальцем, чтобы повернуть 3D-модель, или нажмите на любую ветку и слово"));
+
+        const btns = el("div", "sfiral-3d-btns");
+        const bRot = el("button", "mini-btn" + (this.autoRotate ? " on" : ""), this.autoRotate ? "Пауза вращения" : "Вращать 3D");
+        bRot.onclick = () => {
+          this.autoRotate = !this.autoRotate;
+          bRot.textContent = this.autoRotate ? "Пауза вращения" : "Вращать 3D";
+          bRot.classList.toggle("on", this.autoRotate);
+        };
+
+        const bSide = el("button", "mini-btn", "Вид сбоку (объём Z)");
+        bSide.onclick = () => { this.yaw = 1.25; this.pitch = 0.22; this.autoRotate = false; bRot.textContent = "Вращать 3D"; bRot.classList.remove("on"); };
+
+        const bFront = el("button", "mini-btn", "Вид спереди (S-петля)");
+        bFront.onclick = () => { this.yaw = 0.0; this.pitch = 0.0; this.autoRotate = false; bRot.textContent = "Вращать 3D"; bRot.classList.remove("on"); };
+
+        btns.appendChild(bRot);
+        btns.appendChild(bSide);
+        btns.appendChild(bFront);
+        bar.appendChild(btns);
+        container.appendChild(bar);
+
+        const stage = el("div", "sfiral-3d-stage");
+        const canvas = document.createElement("canvas");
+        canvas.id = "sfiral-canvas";
+        const labels = el("div", "sfiral-labels");
+        stage.appendChild(canvas);
+        stage.appendChild(labels);
+        container.appendChild(stage);
+
+        const leg = el("div", "sfiral-legend");
+        const items = [
+          { phase: "all", c: "#D99B26", t: "Вся Сфираль (обзор)" },
+          { phase: "down", c: "#B8293D", t: "Правый виток (полярность 1)" },
+          { phase: "pivot", c: "#5B236E", t: "Центр S-перехода (баланс)" },
+          { phase: "up", c: "#1E4D8C", t: "Левый виток (полярность 2)" }
+        ];
+        items.forEach(it => {
+          const btn = el("button", "leg-btn" + (this.activePhase === it.phase ? " active" : ""));
+          btn.dataset.phase = it.phase;
+          btn.onclick = () => {
+            this.setPhase(it.phase, null);
+          };
+          const d = el("span", "leg-dot");
+          d.style.background = it.c;
+          btn.appendChild(d);
+          btn.appendChild(document.createTextNode(it.t));
+          leg.appendChild(btn);
+        });
+        container.appendChild(leg);
+
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.labelsLayer = labels;
+        this.buildGeometry(scenario);
+
+        const startDrag = (x, y) => { this.dragging = true; this.lastX = x; this.lastY = y; };
+        const moveDrag = (x, y) => {
+          if (!this.dragging) return;
+          this.yaw += (x - this.lastX) * 0.008;
+          this.pitch = Math.max(-1.25, Math.min(1.25, this.pitch + (y - this.lastY) * 0.008));
+          this.lastX = x;
+          this.lastY = y;
+        };
+        const endDrag = () => { this.dragging = false; };
+
+        canvas.onmousedown = e => startDrag(e.clientX, e.clientY);
+        window.onmousemove = e => moveDrag(e.clientX, e.clientY);
+        window.onmouseup = endDrag;
+
+        canvas.ontouchstart = e => {
+          if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        };
+        canvas.ontouchmove = e => {
+          if (e.touches.length === 1) {
+            e.preventDefault();
+            moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        };
+        canvas.ontouchend = endDrag;
+
+        if (this.animId) cancelAnimationFrame(this.animId);
+        const loop = () => {
+          this.renderFrame();
+          this.animId = requestAnimationFrame(loop);
+        };
+        loop();
+      },
+
+      renderFrame() {
+        if (!this.canvas || !this.canvas.offsetParent || !this.polylines.length) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = this.canvas.clientWidth;
+        const h = this.canvas.clientHeight;
+        if (this.canvas.width !== w * dpr || this.canvas.height !== h * dpr) {
+          this.canvas.width = w * dpr;
+          this.canvas.height = h * dpr;
+        }
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        if (this.autoRotate && !this.dragging) {
+          this.yaw += 0.0022;
+        }
+        this.pulseT = (this.pulseT + 0.00055) % 1.0;
+
+        ctx.strokeStyle = "rgba(91, 35, 110, 0.18)";
+        ctx.lineWidth = 1.4;
+        const axisA = this.project({ x: 0, y: 0, z: -1.1 }, w, h);
+        const axisB = this.project({ x: 0, y: 0, z: 1.1 }, w, h);
+        ctx.beginPath();
+        ctx.moveTo(axisA.sx, axisA.sy);
+        ctx.lineTo(axisB.sx, axisB.sy);
+        ctx.stroke();
+
+        const segs = [];
+        this.polylines.forEach(poly => {
+          for (let i = 1; i < poly.length; i++) {
+            const p0 = poly[i - 1];
+            const p1 = poly[i];
+            const pr0 = this.project(p0, w, h);
+            const pr1 = this.project(p1, w, h);
+            segs.push({
+              x1: pr0.sx, y1: pr0.sy,
+              x2: pr1.sx, y2: pr1.sy,
+              depth: (pr0.depth + pr1.depth) * 0.5,
+              scale: (pr0.scale + pr1.scale) * 0.5,
+              part: p1.part
+            });
+          }
+        });
+
+        segs.sort((a, b) => b.depth - a.depth);
+
+        segs.forEach(s => {
+          const lw = Math.max(4.5, s.scale * 0.036);
+          let mainCol = "#5B236E";
+          let hiCol = "#A463BD";
+          if (s.part === "down") {
+            mainCol = "#B8293D";
+            hiCol = "#E87A8A";
+          } else if (s.part === "up") {
+            mainCol = "#1E4D8C";
+            hiCol = "#699CE0";
+          }
+
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          const isDim = (this.activePhase !== "all") && (
+            (this.activePhase === "down" && s.part !== "down") ||
+            (this.activePhase === "pivot" && s.part !== "s") ||
+            (this.activePhase === "up" && s.part !== "up")
+          );
+
+          ctx.save();
+          if (isDim) ctx.globalAlpha = 0.2;
+
+          ctx.strokeStyle = "rgba(29, 25, 34, 0.14)";
+          ctx.lineWidth = lw + 2.5;
+          ctx.beginPath();
+          ctx.moveTo(s.x1, s.y1 + 2);
+          ctx.lineTo(s.x2, s.y2 + 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = mainCol;
+          ctx.lineWidth = isDim ? lw * 0.72 : lw * 1.08;
+          ctx.beginPath();
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+          ctx.stroke();
+
+          if (!isDim) {
+            ctx.strokeStyle = hiCol;
+            ctx.lineWidth = lw * 0.32;
+            ctx.beginPath();
+            ctx.moveTo(s.x1, s.y1 - lw * 0.18);
+            ctx.lineTo(s.x2, s.y2 - lw * 0.18);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        const centerPr = this.project({ x: 0, y: 0, z: 0 }, w, h);
+        ctx.fillStyle = "#5B236E";
+        ctx.beginPath();
+        ctx.arc(centerPr.sx, centerPr.sy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#D99B26";
+        ctx.beginPath();
+        ctx.arc(centerPr.sx, centerPr.sy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        let activeTrack = this.fullTrack;
+        if (this.activePhase === "down" && this.pRight) activeTrack = this.pRight;
+        else if (this.activePhase === "pivot" && this.pSRight && this.pSLeft) activeTrack = [...this.pSRight, ...this.pSLeft];
+        else if (this.activePhase === "up" && this.pLeft) activeTrack = this.pLeft;
+
+        if (activeTrack && activeTrack.length > 1) {
+          const idx = Math.min(activeTrack.length - 1, Math.floor(this.pulseT * (activeTrack.length - 1)));
+          const pulsePr = this.project(activeTrack[idx], w, h);
+          ctx.fillStyle = "rgba(217, 155, 38, 0.20)";
+          ctx.beginPath();
+          ctx.arc(pulsePr.sx, pulsePr.sy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#D99B26";
+          ctx.beginPath();
+          ctx.arc(pulsePr.sx, pulsePr.sy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const padX = 76;
+        const padY = 28;
+        const placed = [];
+
+        this.nodes.forEach(nd => {
+          const pr = this.project(nd.pt3, w, h);
+          let tx = pr.sx;
+          let ty = pr.sy + (nd.kind === "pivot" ? -24 : -14);
+
+          if (nd.kind !== "pivot") {
+            const dx = pr.sx - w * 0.5;
+            const dy = pr.sy - h * 0.52;
+            const len = Math.hypot(dx, dy) || 1;
+            tx = pr.sx + (dx / len) * 14;
+            ty = pr.sy + (dy / len) * 14 - 8;
+          }
+
+          tx = Math.max(padX, Math.min(w - padX, tx));
+          ty = Math.max(padY, Math.min(h - padY, ty));
+
+          // Разведение меток с учётом ширины текста и приоритета центральной метки
+          const curHalfW = Math.max(64, (nd.el.offsetWidth || 130) * 0.52);
+          const curHalfH = Math.max(18, (nd.el.offsetHeight || 32) * 0.56);
+          for (let iter = 0; iter < 12; iter++) {
+            for (const other of placed) {
+              const ox = tx - other.x;
+              const oy = ty - other.y;
+              const minDx = curHalfW + other.halfW + 12;
+              const minDy = curHalfH + other.halfH + 8;
+              if (Math.abs(ox) < minDx && Math.abs(oy) < minDy) {
+                const overlapX = minDx - Math.abs(ox);
+                const overlapY = minDy - Math.abs(oy);
+                if (overlapY < overlapX) {
+                  const dirY = oy === 0 ? (nd.kind === "down" ? -1 : 1) : (oy > 0 ? 1 : -1);
+                  ty = Math.max(padY, Math.min(h - padY, ty + dirY * overlapY * 0.85));
+                } else {
+                  const dirX = ox === 0 ? (nd.kind === "down" ? 1 : -1) : (ox > 0 ? 1 : -1);
+                  tx = Math.max(padX, Math.min(w - padX, tx + dirX * overlapX * 0.85));
+                }
+              }
+            }
+          }
+          placed.push({ x: tx, y: ty, halfW: curHalfW, halfH: curHalfH });
+          if (false) {
+          }
+
+          nd.el.style.left = tx.toFixed(1) + "px";
+          nd.el.style.top = ty.toFixed(1) + "px";
+          const alpha = nd.kind === "pivot" ? 1 : Math.max(0.68, Math.min(1, 0.92 - pr.depth * 0.16));
+          nd.el.style.opacity = alpha.toFixed(2);
+          nd.el.style.zIndex = nd.kind === "pivot" ? "20" : String(Math.round(10 - pr.depth * 4));
+        });
+
+        ctx.restore();
+      }
+    };
+
+    function makeStage(cls, lbl, chainNode, text, boldPrefix) {
+      const st = el("div", "stage " + cls);
+      st.appendChild(el("div", "st-lbl", lbl));
+      st.appendChild(chainNode);
+      const p = el("p");
+      if (boldPrefix) {
+        p.appendChild(el("strong", "", boldPrefix + ": "));
+      }
+      p.appendChild(document.createTextNode(text));
+      st.appendChild(p);
+      return st;
+    }
+
+    function makeInteractiveChain(arr, phase) {
+      const box = el("div", "chain");
+      arr.forEach((w, i) => {
+        const nd = el("span", "node clickable", w);
+        nd.dataset.word = w;
+        nd.dataset.phase = phase;
+        nd.onclick = (e) => {
+          e.stopPropagation();
+          Sfiral3D.setPhase(phase, w);
+        };
+        box.appendChild(nd);
+        if (i !== arr.length - 1) box.appendChild(el("span", "arr", "→"));
+      });
+      return box;
+    }
+
+    function syncPhaseUI(phase, word) {
+      document.querySelectorAll(".leg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.phase === phase);
+      });
+      document.querySelectorAll("#sc-view .stage[data-phase]").forEach(st => {
+        const stPhase = st.dataset.phase;
+        st.classList.toggle("focused", phase !== "all" && stPhase === phase);
+        st.classList.toggle("dimmed", phase !== "all" && stPhase !== phase);
+      });
+      document.querySelectorAll("#sc-view .node.clickable").forEach(nd => {
+        nd.classList.toggle("active-word", Boolean(word) && nd.dataset.word === word && nd.dataset.phase === phase);
+      });
+    }
+
+    function renderScList() {
+      const root = document.getElementById("sc-list");
+      root.innerHTML = "";
+      SCENARIOS.forEach((s, i) => {
+        const btn = el("button", "sc-btn" + (i === curSc ? " active" : ""));
+        btn.onclick = () => {
+          curSc = i;
+          Sfiral3D.activePhase = "all";
+          Sfiral3D.selectedWord = null;
+          renderScList();
+          renderScView();
+        };
+        btn.appendChild(el("span", "sc-tag", s.tag));
+        btn.appendChild(el("span", "sc-title", s.title));
+        root.appendChild(btn);
+      });
+    }
+
+    function renderScView() {
+      const s = SCENARIOS[curSc];
+      const view = document.getElementById("sc-view");
+      view.innerHTML = "";
+      const top = el("div", "card-top");
+      top.appendChild(el("h2", "", s.title));
+      top.appendChild(el("span", "badge", s.badge));
+      view.appendChild(top);
+
+      const box3d = el("div", "sfiral-3d-wrap");
+      view.appendChild(box3d);
+      Sfiral3D.mount(box3d, s);
+
+      const stDown = makeStage("st-down interactive", "Правый виток (одна полярность) — линия старой формы (нажмите, чтобы показать на 3D)", makeInteractiveChain(s.down, "down"), s.downTxt);
+      stDown.dataset.phase = "down";
+      stDown.onclick = () => Sfiral3D.setPhase(Sfiral3D.activePhase === "down" ? "all" : "down", null);
+      view.appendChild(stDown);
+
+      const pChain = el("div", "chain");
+      const nLast = el("span", "node clickable", s.down[s.down.length - 1]);
+      nLast.onclick = (e) => { e.stopPropagation(); Sfiral3D.setPhase("pivot", s.down[s.down.length - 1]); };
+      const nPiv = el("span", "node pivot clickable", s.pivot);
+      nPiv.onclick = (e) => { e.stopPropagation(); Sfiral3D.setPhase("pivot", s.pivot); };
+      const nFirst = el("span", "node clickable", s.up[0]);
+      nFirst.onclick = (e) => { e.stopPropagation(); Sfiral3D.setPhase("pivot", s.up[0]); };
+      pChain.appendChild(nLast);
+      pChain.appendChild(el("span", "arr", "↻"));
+      pChain.appendChild(nPiv);
+      pChain.appendChild(el("span", "arr", "→"));
+      pChain.appendChild(nFirst);
+
+      const stPivot = makeStage("st-s interactive", "Центр S-перехода — баланс левого и правого (нажмите, чтобы показать на 3D)", pChain, s.pivotTxt, s.pivotSub);
+      stPivot.dataset.phase = "pivot";
+      stPivot.onclick = () => Sfiral3D.setPhase(Sfiral3D.activePhase === "pivot" ? "all" : "pivot", null);
+      view.appendChild(stPivot);
+
+      const stUp = makeStage("st-up interactive", "Левый виток (другая полярность) — встречная линия (нажмите, чтобы показать на 3D)", makeInteractiveChain(s.up, "up"), s.upTxt);
+      stUp.dataset.phase = "up";
+      stUp.onclick = () => Sfiral3D.setPhase(Sfiral3D.activePhase === "up" ? "all" : "up", null);
+      view.appendChild(stUp);
+
+      syncPhaseUI(Sfiral3D.activePhase, Sfiral3D.selectedWord);
+
+      const adv = el("div", "advice");
+      const b1 = el("div", "adv-box adv-stop");
+      b1.appendChild(el("h4", "", "Что перестать делать"));
+      b1.appendChild(el("p", "", s.stop));
+      const b2 = el("div", "adv-box adv-go");
+      b2.appendChild(el("h4", "", "На что перенести опору"));
+      b2.appendChild(el("p", "", s.go));
+      adv.appendChild(b1);
+      adv.appendChild(b2);
+      view.appendChild(adv);
+
+      if (s.marker) {
+        const tip = el("div", "marker-tip");
+        const parts = s.marker.split(":");
+        tip.appendChild(el("strong", "", parts[0] + ":"));
+        tip.appendChild(document.createTextNode(parts.slice(1).join(":")));
+        view.appendChild(tip);
+      }
+    }
+
+    function initBuilder() {
+      const sel = document.getElementById("sel-root");
+      sel.innerHTML = "";
+      Object.keys(BUILDER).forEach(k => {
+        const opt = el("option", "", k);
+        opt.value = k;
+        sel.appendChild(opt);
+      });
+      drawBuilder();
+      drawCustom();
+    }
+
+    function drawBuilder() {
+      const d = BUILDER[document.getElementById("sel-root").value];
+      const out = document.getElementById("builder-out");
+      out.innerHTML = "";
+      out.appendChild(makeStage("st-down", "Первый виток — линейный тупик", makeChain(d.down), d.trap));
+      const stS = el("div", "stage st-s");
+      stS.appendChild(el("div", "st-lbl", "Имя-переключатель (центр S-перехода)"));
+      const ch = el("div", "chain");
+      ch.appendChild(el("span", "node pivot", d.pivot));
+      stS.appendChild(ch);
+      out.appendChild(stS);
+      out.appendChild(makeStage("st-up", "Второй виток — выход на новое качество", makeChain(d.up), d.sum, "Подсказка для практики"));
+    }
+
+    function drawCustom() {
+      const wDown = (document.getElementById("c-down").value || "Предел").trim();
+      const wPivot = (document.getElementById("c-pivot").value || "Правда").trim();
+      const wUp = (document.getElementById("c-up").value || "Царство").trim();
+      const box = document.getElementById("custom-out");
+      box.innerHTML = "";
+      const st = el("div", "stage st-s");
+      st.appendChild(el("div", "st-lbl", "Свой маршрут по Сфирали"));
+      const ch = el("div", "chain");
+      ch.appendChild(el("span", "node", wDown));
+      ch.appendChild(el("span", "arr", "↻"));
+      ch.appendChild(el("span", "node pivot", wPivot));
+      ch.appendChild(el("span", "arr", "→"));
+      ch.appendChild(el("span", "node", wUp));
+      st.appendChild(ch);
+      st.appendChild(el("p", "", "Переход от «" + wDown + "» через узел «" + wPivot + "» открывает встречное движение к «" + wUp + "»."));
+      box.appendChild(st);
+    }
+
+    function renderQuiz() {
+      const item = QUIZ[curQ];
+      document.getElementById("q-cnt").textContent = "Задача " + (curQ + 1) + " из " + QUIZ.length;
+      const box = document.getElementById("q-box");
+      box.innerHTML = "";
+      box.appendChild(el("div", "q-text", item.q));
+      const opts = el("div", "q-opts");
+      const fb = el("div", "fb");
+
+      item.opts.forEach(o => {
+        const btn = el("button", "q-opt", o.t);
+        btn.onclick = () => {
+          fb.className = "fb " + (o.ok ? "ok" : "no");
+          fb.innerHTML = "";
+          fb.appendChild(document.createTextNode(o.m));
+          fb.appendChild(document.createElement("br"));
+          const next = el("button", "btn-primary", curQ !== QUIZ.length - 1 ? "Следующая задача →" : "Пройти заново ↻");
+          next.onclick = () => {
+            curQ = curQ !== QUIZ.length - 1 ? curQ + 1 : 0;
+            renderQuiz();
+          };
+          fb.appendChild(next);
+        };
+        opts.appendChild(btn);
+      });
+
+      box.appendChild(opts);
+      box.appendChild(fb);
+    }
+
+    renderScList();
+    renderScView();
+    initBuilder();
+    renderQuiz();
+  </script>
+</body>
+</html>
