@@ -130,9 +130,35 @@
       display: block;
     }
 
+    .sfiral-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--purple);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px rgba(29, 25, 34, 0.05);
+    }
+
+    .sfiral-note-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(15px, 1.1vw + 12px, 17px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--purple);
+      margin-bottom: 6px;
+    }
+
+    .sfiral-note p {
+      font-size: clamp(17px, 1.2vw + 13px, 20px);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -150,6 +176,11 @@
       transition: all 0.16s ease;
     }
 
+    .sc-btn:first-child {
+      grid-column: 1 / -1;
+      border-left: 6px solid var(--gold);
+    }
+
     .sc-btn:hover {
       background: var(--purple-bg);
       border-color: var(--purple);
@@ -158,6 +189,10 @@
     .sc-btn.active {
       background: var(--purple-bg);
       border: 3px solid var(--purple);
+    }
+
+    .sc-btn:first-child.active {
+      border-left: 6px solid var(--purple);
     }
 
     .sc-tag {
@@ -708,6 +743,10 @@
     </nav>
 
     <section id="tab-compass" class="panel active">
+      <div class="sfiral-note" role="note">
+        <div class="sfiral-note-title">Почему Сфираль, а не спираль управления</div>
+        <p>Обычная <strong>спираль управления</strong> раскручивается в одной полярности и продолжает инерцию старого курса — в кризисе она лишь усиливает нажим до предела и истощения. <strong>Сфираль</strong> состоит из двух встречных зеркально-противоположных витков, соединённых центральным S-узлом: именно в этой точке перелома она обеспечивает <strong>выворот</strong> (смену полярности и правил игры) и перевод движения на восходящий курс нового качества.</p>
+      </div>
       <div class="grid" id="sc-list"></div>
       <div class="card" id="sc-view"></div>
     </section>
@@ -755,6 +794,21 @@
 
   <script>
     const SCENARIOS = [
+      {
+        tag: "Актуальная геополитика (СВО)",
+        title: "Кризис СВО → Царство Правды (Точка: Шэньчжэнь)",
+        badge: "Навигация для «миротворцев»",
+        down: ["Воля", "Интерес", "Сила", "Право (Суверенитет)", "Противостояние", "Кризис (Предел)"],
+        downTxt: "Попытка утвердить субъектность через классическую «шахматную доску» и силовое противостояние довела форму до Предела. Продолжение линии «победителей» («давить дальше» без перелома) ведёт по инерции в тупик: Кризис → Нажим → Истощение → Надрыв → Одиночество.",
+        pivot: "Правда",
+        pivotSub: "Точка переворота на саммите «новой Большой тройки» в Шэньчжэне",
+        pivotTxt: "Ход «Ивана-дурака» — сброс гордыни старой формы, выход из навязанной гонки на истощение и перенос опоры на высшую этику, которая выше формального права и материального счёта.",
+        up: ["Правда", "Совесть", "Доверие", "Лад (Семья народов)", "Соборность", "Царство"],
+        upTxt: "Итогом маршрута становится не слово «Победа» (которое остаётся в бинарной логике войны первого витка), а преображение в согласие (Лад) и духовную субъектность (Царство Правды).",
+        stop: "Перестать «давить» по инерции первого витка на чужой шахматной доске, расходуя ресурсы в войне на истощение.",
+        go: "Перехватить инициативу в этической плоскости — выступить архитектором «семьи народов» (Лад) и Царства Правды.",
+        marker: "Маркер разведпризнака: выход из инерционной гонки на истощение и перехват инициативы в этической плоскости — от формального счёта к согласию (Лад) и Царству Правды."
+      },
       {
         tag: "Небополитика • Смена эонов",
         title: "Тупик Империи → Царство Правды",
@@ -1036,11 +1090,13 @@
         const uLen = scenario.up.length;
 
         if (phase === "all") {
+          // Узлы на точных серединах двух полувитков каждого витка (t = 0.25 и t = 0.75)
+          const halfTurnFracs = [0.25, 0.75];
           const dMid = Math.floor(dLen / 2);
           const dEnd = dLen - 1;
-          [dMid, dEnd].forEach(i => {
-            const frac = dLen > 1 ? (0.2 + 0.65 * (i / (dLen - 1))) : 0.5;
-            const idx = Math.min(pRight.length - 1, Math.floor(frac * (pRight.length - 1)));
+          [dMid, dEnd].forEach((i, slot) => {
+            const frac = halfTurnFracs[slot];
+            const idx = Math.min(pRight.length - 1, Math.round(frac * (pRight.length - 1)));
             this.nodes.push({ pt3: pRight[idx], word: scenario.down[i], rawWord: scenario.down[i], kind: "down", stepIdx: i });
           });
 
@@ -1048,15 +1104,15 @@
 
           const uMid = Math.floor(uLen / 2);
           const uEnd = uLen - 1;
-          [uMid, uEnd].forEach(i => {
-            const frac = uLen > 1 ? (0.2 + 0.65 * (i / (uLen - 1))) : 0.5;
-            const idx = Math.min(pLeft.length - 1, Math.floor(frac * (pLeft.length - 1)));
+          [uMid, uEnd].forEach((i, slot) => {
+            const frac = halfTurnFracs[slot];
+            const idx = Math.min(pLeft.length - 1, Math.round(frac * (pLeft.length - 1)));
             this.nodes.push({ pt3: pLeft[idx], word: scenario.up[i], rawWord: scenario.up[i], kind: "up", stepIdx: i });
           });
         } else if (phase === "down") {
           scenario.down.forEach((word, i) => {
-            const frac = dLen > 1 ? (0.12 + 0.76 * (i / (dLen - 1))) : 0.5;
-            const idx = Math.min(pRight.length - 1, Math.floor(frac * (pRight.length - 1)));
+            const frac = dLen > 1 ? (0.05 + 0.70 * (i / (dLen - 1))) : 0.75;
+            const idx = Math.min(pRight.length - 1, Math.round(frac * (pRight.length - 1)));
             this.nodes.push({ pt3: pRight[idx], word: (i + 1) + ". " + word, rawWord: word, kind: "down", stepIdx: i });
           });
           this.nodes.push({ pt3: { x: 0, y: 0, z: 0 }, word: "S: " + scenario.pivot, rawWord: scenario.pivot, kind: "pivot", stepIdx: 0 });
@@ -1071,8 +1127,8 @@
         } else if (phase === "up") {
           this.nodes.push({ pt3: { x: 0, y: 0, z: 0 }, word: "S: " + scenario.pivot, rawWord: scenario.pivot, kind: "pivot", stepIdx: 0 });
           scenario.up.forEach((word, i) => {
-            const frac = uLen > 1 ? (0.12 + 0.76 * (i / (uLen - 1))) : 0.5;
-            const idx = Math.min(pLeft.length - 1, Math.floor(frac * (pLeft.length - 1)));
+            const frac = uLen > 1 ? (0.05 + 0.70 * (i / (uLen - 1))) : 0.25;
+            const idx = Math.min(pLeft.length - 1, Math.round(frac * (pLeft.length - 1)));
             this.nodes.push({ pt3: pLeft[idx], word: (i + 1) + ". " + word, rawWord: word, kind: "up", stepIdx: i });
           });
         }
@@ -1311,6 +1367,20 @@
           ctx.restore();
         });
 
+        // Якорные точки на серединах полувитков
+        this.nodes.forEach(nd => {
+          if (nd.kind === "pivot") return;
+          const pr = this.project(nd.pt3, w, h);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = nd.kind === "down" ? "#B8293D" : "#1E4D8C";
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
         const centerPr = this.project({ x: 0, y: 0, z: 0 }, w, h);
         ctx.fillStyle = "#5B236E";
         ctx.beginPath();
@@ -1382,8 +1452,6 @@
             }
           }
           placed.push({ x: tx, y: ty, halfW: curHalfW, halfH: curHalfH });
-          if (false) {
-          }
 
           nd.el.style.left = tx.toFixed(1) + "px";
           nd.el.style.top = ty.toFixed(1) + "px";
